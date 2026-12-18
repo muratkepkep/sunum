@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Portföy sunumu</title>
+<style>
+  :root { --bg:#0d1f1a; --kart:#f6f8f6; --yazi:#13201b; --sub:#5d6b65; --vurgu:#2e6a57; --vurgu2:#e0a63a; --cizgi:#dfe6e2; }
+  * { box-sizing:border-box; margin:0; }
+  html { -webkit-text-size-adjust:100%; }
+  body { font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; background:var(--bg); color:var(--yazi); min-height:100vh; }
+  .kapak { position:relative; height:62vh; min-height:340px; overflow:hidden; background:linear-gradient(160deg,#1d4a3c,#0d1f1a 70%); }
+  .kayar { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .kayar::-webkit-scrollbar { display:none; }
+  .kayar img { flex:0 0 100%; width:100%; height:100%; object-fit:cover; scroll-snap-align:center; }
+  .kapak::after { content:""; position:absolute; inset:auto 0 0 0; height:55%; background:linear-gradient(transparent, rgba(9,22,18,.92)); pointer-events:none; }
+  .ust { position:absolute; left:20px; right:20px; bottom:28px; z-index:2; color:#fff; }
+  .rozet { display:inline-block; padding:5px 11px; border-radius:999px; background:var(--vurgu2); color:#1b1405; font-weight:700; font-size:13px; letter-spacing:.2px; }
+  h1 { font-size:clamp(26px, 7vw, 40px); line-height:1.1; margin-top:12px; font-weight:800; letter-spacing:-.5px; }
+  .konum { margin-top:8px; opacity:.85; font-size:15px; }
+  .fiyat { margin-top:14px; font-size:clamp(28px, 8vw, 44px); font-weight:800; letter-spacing:-.8px; animation:gel .9s cubic-bezier(.2,.8,.2,1) both .2s; }
+  .nokta { position:absolute; z-index:3; top:16px; right:16px; background:rgba(0,0,0,.45); color:#fff; font-size:13px; padding:5px 10px; border-radius:999px; }
+  main { max-width:760px; margin:-18px auto 0; position:relative; z-index:4; background:var(--kart); border-radius:24px 24px 0 0; padding:26px 20px 120px; min-height:40vh; }
+  .izgara { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+  .kutu { background:#fff; border:1px solid var(--cizgi); border-radius:16px; padding:14px; animation:gel .6s both; }
+  .kutu b { display:block; font-size:22px; font-weight:800; letter-spacing:-.3px; }
+  .kutu span { color:var(--sub); font-size:13px; }
+  h2 { font-size:18px; margin:28px 0 10px; }
+  .liste { background:#fff; border:1px solid var(--cizgi); border-radius:16px; overflow:hidden; }
+  .satir { display:flex; justify-content:space-between; gap:14px; padding:12px 14px; border-top:1px solid var(--cizgi); font-size:15px; }
+  .satir:first-child { border-top:0; }
+  .satir span:first-child { color:var(--sub); }
+  .satir span:last-child { font-weight:600; text-align:right; }
+  p.aciklama { line-height:1.6; font-size:16px; white-space:pre-line; }
+  .alt { position:fixed; left:0; right:0; bottom:0; z-index:9; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(246,248,246,.94); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--cizgi); }
+  .alt .ic { max-width:760px; margin:0 auto; display:flex; gap:10px; align-items:center; }
+  .kisi { flex:1; min-width:0; }
+  .kisi b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kisi span { color:var(--sub); font-size:13px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; height:46px; padding:0 18px; border-radius:14px; font-weight:700; text-decoration:none; font-size:15px; }
+  .btn.ara { background:var(--vurgu); color:#fff; }
+  .btn.wa { background:#e7f3ee; color:var(--vurgu); }
+  .btn:focus-visible { outline:3px solid var(--vurgu2); outline-offset:2px; }
+  .durum { color:#fff; text-align:center; padding:30vh 24px; font-size:17px; line-height:1.5; }
+  .not { color:var(--sub); font-size:12px; margin-top:28px; line-height:1.5; }
+  @keyframes gel { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; } }
+</style>
+</head>
+<body>
+<div id="kok"><div class="durum">Sunum yükleniyor…</div></div>
+<script>
+(function () {
+  // Yayına alınırken bu adres projenin fonksiyon adresiyle aynı kalmalı.
+  var UC = 'https://tyzmeckaoqfsbfjeaixw.supabase.co/functions/v1/sunum';
+  var kok = document.getElementById('kok');
+  var t = new URLSearchParams(location.search).get('t') || '';
+  function k(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function durum(m) { kok.innerHTML = '<div class="durum">' + k(m) + '</div>'; }
+  if (!/^[A-Za-z0-9_-]{24,64}$/.test(t)) return durum('Bu link geçerli değil.');
+  // Ziyaretçi kimliği: yalnız aynı kişinin tekrar açışını bir kez saymak için, rastgele; kişisel veri değil.
+  var v; try { v = localStorage.getItem('sz'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('sz', v); } } catch (e) { v = Math.random().toString(36).slice(2, 14); }
+  v = v.replace(/[^A-Za-z0-9]/g, '').slice(0, 32);
+  var ua = navigator.userAgent; var c = /iPad|Tablet/i.test(ua) ? 'tablet' : /Mobi|iPhone|Android/i.test(ua) ? 'telefon' : 'bilgisayar';
+  fetch(UC + '?t=' + encodeURIComponent(t) + '&v=' + v + '&c=' + c).then(function (r) { return r.json(); }).then(function (r) {
+    if (!r.sunum) return durum(r.error || 'Sunum bulunamadı.');
+    var s = r.sunum; document.title = s.baslik + ' · ' + (s.ofis || 'Portföy');
+    var fotolar = (r.fotolar || []).map(function (u) { return '<img src="' + k(u) + '" alt="" loading="lazy">'; }).join('');
+    var kutular = (s.kutular || []).map(function (x, i) { return '<div class="kutu" style="animation-delay:' + (0.08 * i + 0.3) + 's"><b>' + k(x[1]) + '</b><span>' + k(x[0]) + '</span></div>'; }).join('');
+    var satirlar = (s.ozellikler || []).map(function (x) { return '<div class="satir"><span>' + k(x[0]) + '</span><span>' + k(x[1]) + '</span></div>'; }).join('');
+    var tel = (s.danisman && s.danisman.tel || '').replace(/[^0-9+]/g, '');
+    var wa = tel.replace(/\D/g, ''); wa = wa.length === 10 ? '90' + wa : wa.replace(/^0/, '90');
+    kok.innerHTML =
+      '<section class="kapak">' + (fotolar ? '<div class="kayar" id="kayar">' + fotolar + '</div>' : '') +
+      (r.fotolar && r.fotolar.length > 1 ? '<div class="nokta" id="nokta">1 / ' + r.fotolar.length + '</div>' : '') +
+      '<div class="ust"><span class="rozet">' + k(s.islem) + '</span><h1>' + k(s.baslik) + '</h1><div class="konum">' + k(s.konum) + '</div>' +
+      (s.fiyat ? '<div class="fiyat">' + k(s.fiyat) + '</div>' : '') + '</div></section>' +
+      '<main>' + (kutular ? '<div class="izgara">' + kutular + '</div>' : '') +
+      (satirlar ? '<h2>Özellikler</h2><div class="liste">' + satirlar + '</div>' : '') +
+      (s.aciklama ? '<h2>Açıklama</h2><p class="aciklama">' + k(s.aciklama) + '</p>' : '') +
+      '<p class="not">Bu sunum ' + k(s.ofis || '') + ' tarafından size özel hazırlanmıştır. Bilgiler bilgilendirme amaçlıdır; kesin bilgi için danışmanınızla görüşün.</p></main>' +
+      (tel ? '<div class="alt"><div class="ic"><div class="kisi"><b>' + k(s.danisman.ad) + '</b><span>' + k(s.ofis || '') + '</span></div>' +
+        '<a class="btn wa" href="https://wa.me/' + k(wa) + '?text=' + encodeURIComponent(s.baslik + ' hakkında bilgi almak istiyorum.') + '">WhatsApp</a>' +
+        '<a class="btn ara" href="tel:' + k(tel) + '">Ara</a></div></div>' : '');
+    var kayar = document.getElementById('kayar'), nokta = document.getElementById('nokta');
+    if (kayar && nokta) kayar.addEventListener('scroll', function () { nokta.textContent = Math.round(kayar.scrollLeft / kayar.clientWidth) + 1 + ' / ' + r.fotolar.length; }, { passive: true });
+    if (typeof r.g === 'number') {
+      // Yalnız sayfa önündeyken geçen süre sayılır (arka planda bekleyen sekme süreyi şişirmesin)
+      var gecen = 0, bas = document.visibilityState === 'visible' ? Date.now() : 0;
+      var toplam = function () { return gecen + (bas ? Date.now() - bas : 0); };
+      var gonder = function () { navigator.sendBeacon && navigator.sendBeacon(UC, JSON.stringify({ t: t, g: r.g, s: Math.round(toplam() / 1000) })); };
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') { gecen = toplam(); bas = 0; gonder(); } else if (!bas) bas = Date.now();
+      });
+      setInterval(function () { if (bas) gonder(); }, 30000);
+    }
+  }).catch(function () { durum('Sunum açılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.'); });
+})();
+</script>
+</body>
+</html>
